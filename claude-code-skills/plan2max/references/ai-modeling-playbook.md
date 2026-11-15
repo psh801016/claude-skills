@@ -36,6 +36,7 @@ archviz 후보정 가이드(ArchiGen 4-pass)·Blender 5.0 API 변경표·Kling/S
 3. **고정 뷰 렌더 세트**: 히어로 1 + 정면·배면·좌·우·평면 5(수정 중엔 2장만). 카메라를 매번 바꾸지 않는다 — 같은 뷰라야 전후 비교가 된다. 3D 빌드의 뷰포트 캡처·와이어·GLB 는 "검증된 모델"이 아니다(booth 규칙).
 4. **재열기 검증**: 저장한 .blend/.max 를 **별도 프로세스**로 열어 객체 수·레이어·크기 재확인(build_log 의 size 대조). 메모리 안 장면은 증거가 아니다.
 5. 사용자 검수 — 렌더 시트 + 가정 목록. VLM 비평은 참고만.
+6. **검증으로 인정되는 것은 산출물(렌더·저장 파일)에서 다시 잰 값뿐**(knowledgestack 2026-11-13) — 에이전트 지시문에 "계산 좌표를 다시 투영한 값은 검증 아님, 렌더에서 같은 점 N개를 직접 재서 px 차이 표"를 넣는다. 허용 오차를 먼저 정해 두지 않으면 두 AI 가 끝없이 보정한다.
 
 ## 5. 렌더 → AI 후보정 (katalee 방식의 정석화 = ArchiGen 4-pass)
 원칙: **대상 건물·부스는 풀 렌더로 고정, AI 는 배경·빛·식생만.** 한 번에 다 시키면 파사드를 다시 설계해 버린다.
@@ -103,6 +104,14 @@ archviz 후보정 가이드(ArchiGen 4-pass)·Blender 5.0 API 변경표·Kling/S
 - **현장사진 입력 기준**: 창이 잘리지 않는 수평 정면·짐 적은 사진. 사진에 안 보이는 것은 AI 가 지어낸다 → 지킬 것이 다 보이게 찍거나 3D 렌더를 준다(venue-photo-variation 와 일치).
 - **모델 등급**: 디자인·도면 업무는 medium 이면 충분(그들 Q&A) — 비용 게이트와 같은 결론.
 - 채택 안 함: SketchUp MCP 경로, Computer Use 로 AutoCAD 화면 출력(accoreconsole 스크립트가 안정), 베타 도구.
+
+## 13. knowledgestack.ai 수치 검증 방식 (2026-11-13, vault `wiki/reference/knowledgestack-ai-measured-3d-modeling-analysis-2026-11-13.md`)
+- 순서 **덩어리 → 형태 → 빛 → 재질**. 형태 확정 전 색·재질 금지(틀린 형태가 가려진다). 빛은 무광 백색 클레이로 4종(한낮·골든아워·흐림·저녁 실내등) 비교 보드 → 승인 후 재질.
+  - 3ds Max/V-Ray 클레이: Global switches 의 Override mtl(MAXScript `renderers.current.options_overrideMtl_on = true`, `options_overrideMtl_mtl = VRayMtl diffuse:(color 200 200 200)`), 유리는 제외 목록. **2026-11-13 미실측**(사용자 Max 가 떠 있어 시험 못 함).
+  - 조명 × 마감 매트릭스(4×3=12장 저해상도 → 대표 4컷 최종): State Sets 보다 MAXScript 배치 루프(조명 레이어 on/off + 재질 세트 교체 + 출력 파일명)가 3dsmaxbatch 와 맞는다. 미구현 — 다음 시안 선택 작업 때 `max_shots.py` 에 붙인다.
+- 장면 정본은 JSON 한 장(우리 solids.json) — 수정은 .max 를 직접 만지지 않고 수치를 바꿔 재생성. 값 하나로 시간대 전환('상태 채널' t=0 노을 → 1 블루아워)은 전시 조명 전환 영상에 쓸 수 있다(미구현).
+- 기준점 최소제곱 카메라 역산 = `dev/plan2max/camera_solve.py`(맞춘 오차 + 한 점 빼고 예측 오차, Max·Blender 카메라 출력, 회귀 `test_camera_solve.py`).
+- 측정·검수 AI 와 실행 AI 분리, 맞는 에셋·자료가 없으면 지어내지 말고 보고하고 멈춤 — SKILL 운영 규칙 3과 같다.
 
 ## 출처
 - 3DCodeBench (arXiv 2606.01057) · BlenderGym (CVPR 2025) · LL3M (arXiv 2508.08228) · CodeGen-3D (IEEE Access 2026) · EZBlender (arXiv 2601.07143)

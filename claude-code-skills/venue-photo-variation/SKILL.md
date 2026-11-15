@@ -30,6 +30,7 @@ python "C:\Users\PSH\.agents\skills\venue-photo-variation\scripts\variation.py" 
 
 ## 2. 3D 올리기 (사용자 작업)
 - 정면 플레이트면 3ds Max 카메라: 높이 1600mm, 24mm, 타깃은 무대 중심 같은 높이(수평), 렌더 2560×1440. 렌더는 알파 포함 PNG 로.
+- `--view keep`(원래 사진 시점) 이고 도면이 있으면 사진에서 기준점 8개 이상(바닥 모서리·기둥 밑/위·문틀 위 — 도면 m 좌표)을 찍어 `python C:/Users/PSH/dev/plan2max/camera_solve.py solve points.json --max cam.ms` 로 Max 카메라를 만든다 → CAM_SOLVE_OK(한 점 빼고 예측 오차 기준). 렌더 후 같은 점을 렌더에서 다시 재서 `camera_solve.py compare` 로 확인(2026-11-13 도입, Max 카메라 실측 전 — 첫 사용 때 확인).
 - 포토샵에서 플레이트 위에 렌더를 올려 합성본을 만든다(접지 그림자 없어도 됨 — 3단계에서 만든다).
 
 ## 3. 재실사화
