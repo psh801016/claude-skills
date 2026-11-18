@@ -110,6 +110,12 @@
 
 - **현수막 백월은 팽팽하지만 완전한 평면은 아니다.** 상하 바미싱 텐션으로 거의 평면이되,
   사광에서 **미세한 세로 파형**이 읽힌다. 주름·처짐·대각 당김을 만들지 말고, 이 미세 파형만 남긴다.
+- ★★ **현수막을 판재(목공 켈지)처럼 그리면 반려다** (2026-11-18 환황해 포토존 — ASURA님 "현수막인데 현수막 느낌이 안 나, 목공 작업 켈지 같은 느낌이야").
+  원인: 프롬프트에 `matte printed fabric panel … evenly lit` 라고 써서 두께 있는 평판·균일 발광으로 나왔다.
+  현수막 백월·포토월 프롬프트에는 아래 블록을 넣고, `panel / board / rigid / evenly lit` 은 쓰지 않는다.
+  > `The backwall is a large printed PVC flex banner stretched by tension inside a slim aluminium frame, a thin sheet with no thickness: one faint horizontal seam across the middle where two printed widths are joined, very slight diagonal tension creases at the top corners and a barely visible gentle waviness across the surface, matte ink with a broad soft highlight band from the room lights and slightly uneven brightness, the frame edge and eyelet ties visible along the border.`
+  검수: 확대해서 ① 가로 이음선 ② 모서리 미세 주름·완만한 물결 ③ 프레임 테두리 ④ 넓고 약한 하이라이트가 보이는지. 판재 모서리 두께·완전 평면·균일 발광이면 다시.
+  ★★ **옥타 프레임 + 상하단 바미싱이면 `bar-missing-flex-banners.md` 의 '상하단 바미싱의 실제' 절이 정본이다**(2026-11-18 ASURA님 정정): 봉이 아니라 위·아래 단에 **납작한 직사각형 바**가 들어가 현수막을 **빳빳하게 당긴다**. 바닥에서 뜨지 않고 폴 사이를 꽉 채운다. 헐렁한 족자처럼도, 두꺼운 판재처럼도 그리지 않는다.
 - **하단 업라이트 스필이 실사의 결정적 단서다.** 백월 아래가 밝고 위로 갈수록 감쇠한다
   (`MIN_2385`). 균일하게 밝은 백월은 렌더 냄새다.
 - **LED월은 반사면이 아니라 자발광이다.** 근거리에서 **미세 픽셀 격자**가 보이고, 주변보다
@@ -834,7 +840,7 @@ ASURA님 제공 실사(APEX25 / Cyber Summit Korea 계열). **공법은 ASURA님
 - **투과 발광은 균일하지 않다.** 광원이 붙은 **테두리·상하단이 더 밝고 면 가운데가 약간 어둡다.**
   완전 균일하게 밝히면 진짜 라이트박스가 되어 틀린다.
 - **재질은 여전히 무광 현수막천이다.** 실사화에서 아크릴 광택·백릿 필름 질감으로 바꾸지 않는다.
-  미세 주름과 **상하단 바미싱 봉집 단**이 그대로 있어야 한다.
+  **상하단 바미싱(납작한 직사각형 바가 위아래에서 당김)** 으로 빳빳한 면이어야 한다 — 납품 이미지에서는 현수막 티(주름·단)를 약하게.
 - **발주 연결**: 상하단 바미싱이므로 `octanorm-booth-order-specs`의 **+10mm 3조건**
   (폭 2m↑ · 세로 2480↑ · 상하단 바미싱) 대상이다.
 

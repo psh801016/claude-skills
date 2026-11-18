@@ -73,3 +73,11 @@
 - plan_model.py meta 에 `origin_mm·frame_mm·wall_layers` 추가(대조용, 기존 출력 영향 없음 — test_plan PASS).
 
 - 2026-11-10 "건축 방식을 이해하라, PDF 받으면 대충 그린다" → '건축가처럼 읽고 세운다' 절·판독 노트·room_check 도입.
+
+## 2026-11-18 — aT센터 5층(이미지 평면) → 마감·재질까지 (반려 9번)
+- 평면: 요청서 이미지 + 표기 치수 축척(검산 4개, 오차 15mm) + 선 추출 + px 좌표 생성 스크립트 → 한 번에 형상 통과. 2018 DWG 는 옛 칸막이라 교차 확인에만.
+- 반려 순서: 레이어 분리 → "색으로만"·기둥 빠짐·외벽 흰색 → 문 좌우 검게(면 겹침: 벽이 기둥 관통 24·상부틀|문설주 38) → UV → "재질 넣은 게 없네"(부재가 바닥·벽·문뿐) → 겹치지 마라 → 걸레받이(사진 있는 실만).
+- 고친 공통 코드: wallnet 레이어 재분할·`_no_overlap`·`겹친 덩어리` 관문·`baseboards`, build_max `meta.tex`(삼면 투영·범프·반사)·`meta.baseboard`, 새 `img_lines.py`·`preview_tex.py`, texture-prompt-maker `tex_gen/tex_finish/tex_paint`.
+- 자체 발견: 납품 맵을 LANCZOS 로 키울 때 감싸지 않아 이음 1.6~1.9 → 감싼 리사이즈로 0.85~1.03 재납품. 수치는 키운 뒤 최종 파일로 잰다.
+- 함정: models_cache priority 1순위(gpt-6.2-sol)가 계정에서 거부 / pymxs 래퍼·MaxScript 둘 다 배치에서 Uvwmap.gizmo 접근 불가 / 크로스페이드는 대비 복원 안 하면 바닥에 1m 격자.
+- 2026-11-18 "헬퍼는 남기지마": 삼면 투영 기준점으로 넣은 Point(`UVW_기준_원점`)를 뺐다. VRayTriplanarTex 는 space=1 에 기준 노드를 비우면 월드 좌표(V-Ray 문서). build_max 로그에 `helpers` 목록 추가.

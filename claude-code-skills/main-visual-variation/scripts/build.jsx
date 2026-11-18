@@ -323,9 +323,9 @@ function build(job) {
   if (bleed) {
     var ML = doc.layers.add(); ML.name = "여유 표시";
     var CM = ML.groupItems.add(); CM.name = "여유 표시(모서리)";
-    // 2026-11-03 사용자 "240mm 너무 길다 100mm 정도만 하고 대각선 쪽만 표시해 / 사각 다 표시하지말고" → 한 변 100, 왼쪽 위·오른쪽 아래 두 곳만
-    var leg = Math.min(100, 0.2 * Math.min(face.W, face.H)) * U, fx = ox + face.W * U, fy = oy - face.H * U;
-    var corners = [[[ox + leg, oy], [ox, oy], [ox, oy - leg]], [[fx - leg, fy], [fx, fy], [fx, fy + leg]]];
+    // 2026-11-03 "100mm 정도만" → 한 변 100. 2026-11-17 "ㄱㄴ 표시하는 거 좌측상단에만 해" → 왼쪽 위 한 곳만
+    var leg = Math.min(100, 0.2 * Math.min(face.W, face.H)) * U;
+    var corners = [[[ox + leg, oy], [ox, oy], [ox, oy - leg]]];
     for (var c = 0; c < corners.length; c++) {
       var cp = CM.pathItems.add(); cp.setEntirePath(corners[c]);
       cp.filled = false; cp.stroked = true; cp.strokeColor = cmyk(0, 0, 0, 40); cp.strokeWidth = 0.25;
