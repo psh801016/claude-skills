@@ -97,6 +97,8 @@ def main():
     p.add_argument("--keep"); p.add_argument("--remove", help="추가로 지울 것(영문). screen 이 들어가면 KEEP 의 스크린 항목을 뺀다")
     p.add_argument("--extra")
     p.add_argument("--refs", nargs="*", help="rebg: 실제 현장 참고 사진들")
+    # 2026-11-19 토양 회의실: 천장 밑그림 실사화처럼 정해진 3모드 문구가 안 맞는 장면 — 프롬프트 파일({OUT} 자리에 저장 경로)
+    p.add_argument("--prompt-file")
     a = p.parse_args()
 
     src, out = Path(a.src).resolve(), Path(a.out).resolve()
@@ -114,6 +116,8 @@ def main():
     out.parent.mkdir(parents=True, exist_ok=True)
 
     prompt = {"plate": plate_prompt, "realize": realize_prompt, "rebg": rebg_prompt}[a.mode](a, out)
+    if a.prompt_file:
+        prompt = Path(a.prompt_file).read_text(encoding="utf-8").replace("{OUT}", str(out))
     out.with_suffix(".prompt.txt").write_text(prompt, encoding="utf-8")
     cmd = ["codex", "exec", "-m", MODEL, "--skip-git-repo-check"]
     for i in imgs:
