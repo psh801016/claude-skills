@@ -14,7 +14,7 @@
 표지 노란 강조 안내문("※저희 행사가 많이 겹쳐서 …")은 템플릿 그대로 둔다.
 성공 시 마지막 줄 ORDER_PPT_OK <슬라이드 수> <경로>. 실패는 예외로 멈춘다(빈 파일 저장 안 함).
 """
-import json, sys
+import copy, json, sys
 from pathlib import Path
 from pptx import Presentation
 from PIL import Image
@@ -63,5 +63,48 @@ def build(cfg):
     print(f"ORDER_PPT_OK {n} {out}")
 
 
+def insert(cfg):
+    """기존 PPT 에 품목 장 끼워 넣기(2026-11-23 환황해 "기존에 있을꺼야", 11-24 토양 3D 추가).
+    설정 = {"folder", "existing": "<기존.pptx>", "after": 1(이 장 뒤에, 표지=1), "items": [...]} — 원본 백업은 호출 전에."""
+    folder = Path(cfg["folder"]); out = folder / cfg["existing"]
+    jpgs = [folder / f"{n}.jpg" for n in cfg["items"]]
+    miss = [str(j) for j in jpgs if not j.exists()]
+    if miss:
+        raise SystemExit("jpg 없음: " + ", ".join(miss))
+    p = Presentation(out); n0 = len(p.slides)
+    lay = p.slides[-1].slide_layout  # 기존 품목 장과 같은 레이아웃, 자리표시자는 지움
+    SW, SH = p.slide_width, p.slide_height
+    ids = p.slides._sldIdLst
+    pos = cfg.get("after", 1)
+    if not cfg.get("order") and not cfg.get("no_cover"):  # 2026-11-24 토양: 표지 없이 기존 표지 뒤에 끼워 넣어 반려("이거 학습시켜놨잖아")
+        raise SystemExit("추가 발주는 새 표지 필수 — 설정에 \"order\": \"YYYY. MM. DD.(요일) 공감 발주\" (ASURA님이 표지 없이 넣으라 할 때만 \"no_cover\": true)")
+    if cfg.get("order"):  # 새 차수: 기존 표지를 복제해 '공감 발주' 줄만 바꾸고 맨 앞에(2026-11-24 토양 "표지도 새로 넣어야지")
+        src = p.slides[0]; c = p.slides.add_slide(src.slide_layout)
+        for ph in list(c.placeholders):
+            ph._element.getparent().remove(ph._element)
+        for el in src.shapes._spTree.iterchildren():
+            if el.tag.split("}")[-1] in ("sp", "grpSp", "cxnSp"):
+                c.shapes._spTree.append(copy.deepcopy(el))
+        hit = [par for sh in c.shapes if sh.has_text_frame for par in sh.text_frame.paragraphs if "공감 발주" in par.text]
+        if len(hit) != 1:
+            raise SystemExit(f"표지에 '공감 발주' 줄 {len(hit)}개")
+        setp(hit[0], cfg["order"])
+        el = ids[-1]; ids.remove(el); ids.insert(0, el); pos = 1; n0 += 1
+    for k, j in enumerate(jpgs):
+        s = p.slides.add_slide(lay)
+        for ph in list(s.placeholders):
+            ph._element.getparent().remove(ph._element)
+        w, h = Image.open(j).size
+        sc = min(SW / w, SH / h); pw, ph_ = int(w * sc), int(h * sc)
+        s.shapes.add_picture(str(j), (SW - pw) // 2, (SH - ph_) // 2, pw, ph_)
+        el = ids[-1]; ids.remove(el); ids.insert(pos + k, el)
+    p.save(out)
+    n = len(Presentation(out).slides)
+    if n != n0 + len(jpgs):
+        raise SystemExit(f"슬라이드 수 {n} ≠ {n0 + len(jpgs)}")
+    print(f"ORDER_PPT_OK {n} {out}")
+
+
 if __name__ == "__main__":
-    build(json.loads(Path(sys.argv[1]).read_text(encoding="utf-8")))
+    c = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8-sig"))  # PowerShell Set-Content utf8 는 BOM 을 붙임
+    insert(c) if c.get("existing") else build(c)

@@ -78,6 +78,9 @@ i2i 변환의 가장 흔한 실패 = **구도(화각·줌·시점·종횡비) �
 | 4 | 매끈한 단일면 재료 | 줄눈·판 이음·멀리언·설비 소품이 보인다(형태는 원본 그대로) |
 | 5 | 맥락 삭제·과한 연출 | 주변 건물·차량·조경이 남아 있고 비네팅·보케·필름 그레인·과포화 없음 |
 | 6 | 구도 틀어짐 | 원본 50% 오버레이에서 매스·개구부·수평선 일치 |
+| 7 | 노출 평탄·전면 오염·진단 없이 전부 손댐 | `references/photo-realism-diagnosis.md` §5 6항목 통과(그늘 위계·국소 마모·확대 크롭 대조) |
+
+**입력 진단·재수정·전후 비교**는 `references/photo-realism-diagnosis.md` 를 읽는다 — 프롬프트를 쓰기 전 입력에서 보이는 결함만 §2 진단표로 골라 넣고, 반려 재수정은 §3 '한 번에 한 문제', SNS·보고용 전후 비교는 §4 를 따른다.
 
 ## 빠른 흐름
 
@@ -233,7 +236,8 @@ any architectural element.
 `realistic metallic behavior with subtle fabrication irregularities, reflectance variation, anodized finish depth, weather exposure, joint tolerances, sealant detailing, and nuanced daylight response.`
 
 **콘크리트/석재:**
-`authentic installed stone/concrete with geological grain variation, subtle color shifts, panel joints, edge wear, realistic seam tolerances, anchoring logic, accumulated urban dust, and authentic surface transitions.`
+`authentic installed stone/concrete with geological grain variation, subtle color shifts, panel joints, realistic seam tolerances, anchoring logic, weathering limited to exposed edges, splash zones and drainage paths, and authentic surface transitions.`
+(신축 기본값. 전면 먼지·때 토큰은 쓰지 않는다 — 노후 건물 요청일 때만 추가. 2026-11-24 v5 학습)
 
 **금속 패널 (산업/물류):**
 `insulated metal sandwich panels with subtle joint depth, slight tonal variation, precise panel seams, realistic fastening logic, clean surface reflections, and real-world facade thickness.`
@@ -247,7 +251,7 @@ any architectural element.
 재료 다음.
 
 포함 내용:
-`realistic asphalt texture, subtle tire wear, drainage slopes, utility covers, patch repairs, curb staining, expansion joints, maintenance traces, road paint wear, realistic concrete coloration, and slight urban grime accumulation. No perfect rendering surfaces.`
+`realistic asphalt texture, subtle tire wear, drainage slopes, utility covers, patch repairs, curb staining, expansion joints, maintenance traces, road paint wear, realistic concrete coloration, and wear concentrated along tire paths, curbs and drainage lines. No perfect rendering surfaces.`
 
 한국 맥락 (기본값):
 `Korean urban paving with accurate asphalt texture, curb detailing, drainage lines, paving joints, slight imperfections, and realistic slope transitions. Korean road markings and lane geometry.`
@@ -259,6 +263,8 @@ any architectural element.
 
 포함 내용:
 `botanically believable Korean urban planting with varied tree species, asymmetrical canopies, authentic pruning patterns, leaf translucency, seasonal realism, slight wind response, age variation, irregular branch structure, and naturally maintained planting beds. Avoid cloned trees, procedural landscaping, or rendering-library vegetation.`
+
+수종을 이름으로 지정하거나 조경을 바꾸고 더할 때는 **`references/urban-planting-atlas.md`**(식물 100종·높이·빛·계절·공간 조합 18선·반려 점검)를 읽고 수종 2~5개를 영문 묘사와 함께 붙인다.
 
 ---
 

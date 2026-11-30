@@ -13,7 +13,8 @@ realistic sunset exposure, natural sky glow, realistic dusk atmosphere
 
 ### 흐린 날 (Overcast)
 ```
-diffuse overcast daylight, soft ambient illumination, cloud-filtered light, shadowless soft lighting,
+diffuse overcast daylight with direction from the brighter part of the sky, cloud-filtered light,
+soft but present shadows, noticeably darker under eaves, balconies and canopies,
 balanced neutral exposure, subtle atmospheric softness, muted sky luminance, realistic cloudy-day contrast,
 restrained reflections, physically believable diffuse lighting
 ```

@@ -34,6 +34,14 @@
 - 속도는 하드컷, 감정은 롱테이크. 수정은 '몇 초·앵글·대사' 숫자로.
 - 이야기 뼈대 참고서로 로버트 맥키 『시나리오 어떻게 쓸 것인가』를 권함.
 
+## synopsis-to-scenario 저장소에서 (2026-11-24, github sero12journey/synopsis-to-scenario c36fa23)
+- 성격: 시놉시스를 90분 장편 시나리오로 바꾸는 프롬프트 21개. 분량 기준이 장편이고 '카메라 지시 금지' 원칙이라 그대로는 쓰지 않는다. 저장소의 자체 보고서(2026-02)는 실행 검증 전이라고 적었다. 읽기만 했고 돌려 보지는 않았다.
+- 가져온 것: 화면에 찍히는 것만 쓰기(6단계·점검 25), 소리 없이 읽히는지(점검 26), 한 문장 한 컷과 대상 크기 = 카메라 크기(7단계·점검 27), 겉모습 표지와 그 변화(4단계), 첫 컷·끝 컷 맞대기(4단계, 선택).
+- 가져오지 않은 것 ①: 집필과 분리된 검수 단계를 매번 강제하는 방식. cross-review 의 게이트 결정(강제 검수는 없는 흠을 만들고 결과를 무난하게 깎는다)과 충돌한다. 세어서 답할 수 있는 항목만 숫자로 확인하게 했다.
+- 가져오지 않은 것 ②: 모티프 3개·북엔드를 필수로 두는 이미지 시스템. 위 '왜 고쳤나'의 공식 강제와 같은 위험이라 선택으로만 뒀다.
+- 가져오지 않은 것 ③: 15비트·미드포인트 위치 같은 장편 구조 수치.
+- 라이선스 CC BY-NC-SA 4.0. 문장을 옮기지 않고 새로 썼다.
+
 ## 흔한 소재 목록 (2단계에서 걸러낸다)
 - 누군가 몰래 해 온 선행이 마지막에 밝혀진다
 - 혼자 사는 노인과 그를 챙기는 젊은이
@@ -57,3 +65,4 @@
 - https://nofilmschool.com/trust-your-audience-screenwriting
 - https://scriptshadow.net/the-secret-life-of-screenplay-description/
 - https://www.marketingmonk.so/p/unsung-hero-campaign-by-thai-life-insurance
+- https://github.com/sero12journey/synopsis-to-scenario

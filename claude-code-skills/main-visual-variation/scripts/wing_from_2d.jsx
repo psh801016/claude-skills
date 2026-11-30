@@ -24,7 +24,7 @@ try{
   d.save();
   var marks=[]; for(var k=0;k<Y.pageItems.length;k++){ var g=Y.pageItems[k]; if(g.typename=="GroupItem"&&g.clipped) for(var j=0;j<g.pageItems.length;j++) if(g.pageItems[j].name=="여유 표시") marks.push(g.pageItems[j]); }
   for(var a=0;a<d.artboards.length;a++){ var nm=d.artboards[a].name, r=d.artboards[a].artboardRect, o=new ImageCaptureOptions(); o.antiAliasing=true; o.transparency=false;
-   if(nm=="시트"){ o.resolution=Math.max(72,Math.min(300,5600/(r[2]-r[0])*72)); d.imageCapture(new File(D+"/cf_"+FS[q]+".png"),r,o); continue; }
+   if(nm=="시트"){ o.resolution=Math.max(72,Math.min(300,12000/(r[2]-r[0])*72)); d.imageCapture(new File(D+"/cf_"+FS[q]+".png"),r,o); continue; }
    if(nm.indexOf("날개")<0) continue;
    for(var m=0;m<marks.length;m++) marks[m].hidden=true; o.resolution=144; var bb=10*MM; d.imageCapture(new File(MAP+"목_"+nm+".png"),[r[0]+bb,r[1]-bb,r[2]-bb,r[3]+bb],o); for(var m=0;m<marks.length;m++) marks[m].hidden=false; L.writeln("  맵 목_"+nm+".png"); }
   if(op) d.close(SaveOptions.DONOTSAVECHANGES); else d.save(); L.writeln(FS[q]+" SAVED 날개 "+n); }

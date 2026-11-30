@@ -1,4 +1,4 @@
-// fill_template.jsx — '틀' 그룹을 엑셀(CSV) 줄마다 복제해 글자·로고를 채우고 한 줄 10장씩 깐다.
+﻿// fill_template.jsx — '틀' 그룹을 엑셀(CSV) 줄마다 복제해 글자·로고를 채우고 한 줄 10장씩 깐다.
 //
 // 틀 준비 (행사마다 한 번):
 //   - 간판 1장(바탕·로고·글자)을 그룹으로 묶고 레이어 패널에서 이름을 '틀' 로.
@@ -7,7 +7,7 @@
 //   - 바뀌는 글자는 CSV 머리글과 같은 이름으로 (예: 부스번호, 국문, 영문). 같은 이름이 여러 개면 전부 채운다.
 //   - 바뀌는 그림(로고 등)은 같은 이름의 칠·선 없는 사각형: 그 안에 비율 유지·가운데 정렬로 넣고 파일에 포함(embed).
 //     CSV 칸 값은 파일 경로(CSV 위치 기준 상대경로 가능). 비어 있으면 아무것도 안 넣는다.
-//   - '영역' 이라는 이름의 칠·선 없는 사각형: 이 안에 있는 글자는 폭을 넘으면 자동 축소.
+//   - '영역' 이라는 이름의 칠·선 없는 사각형: 이 안에 있는 글자는 폭을 넘으면 자동 축소·필요하면 두 줄, 칸 정가운데. '영역_한줄' = 줄 나눔 없이 한 줄만.
 //   - '수량' 칸은 장수(없으면 1).
 // 실행: 파일 > 스크립트 > 기타 스크립트… → CSV 선택. 엑셀 기본 CSV·CSV UTF-8 둘 다 된다.
 // 결과: '자동생성' 그룹. 엑셀 순서대로 한 줄 최대 10장. 크기가 같으면 틀이 달라도 이어 붙이고, 크기가 다른 간판만 따로 줄을 시작한다.
@@ -17,7 +17,6 @@ var PER_ROW = 10;         // 출력소 한 번에 나오는 최대 장수
 var ROW_GAP_MM = 69;      // 줄 사이 빈 간격 (문서 단위 mm). 부스간판 원본 줄 간격 151mm 와 맞춘 값
 var BLOCK_GAP_MM = 300;   // 캔버스 아래가 차면 오른쪽에 새 10열 블록. 사이 간격
 var MARGIN_MM = 30;       // 캔버스 가장자리 여백
-var BREAK_RATIO = 0.5;    // 한 줄로 절반보다 더 줄여야 하면 띄어쓰기에서 두 줄로 나눈다 (원본 디자이너 기준)
 var MM = 72 / 25.4;
 
 function readCsv(file) {
@@ -56,21 +55,57 @@ function collect(g, list) {              // 그룹 안 글자·영역을 깊이�
 
 function center(b) { return [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]; }
 
-function setText(tf, value, area) {
-    var b0 = tf.visibleBounds, c0 = center(b0), h0 = b0[1] - b0[3];
+// 글자 넣기 — 2025 지식재산대전 간판 관행 (ASURA님 2026-11-23 "작년도 했던 거 학습한 것처럼 텍스트 좀 해봐"):
+//  · 폭 전체 칸(영역_한줄: B·C 서울전) = 긴 이름도 한 줄, 칸 폭 90% 안으로 줄임 (작년 'KOREA COAST GUARD RESEARCH CENTER' 한 줄)
+//  · 반쪽 칸(영역: A 국문|영문) = 좁으면 두 줄(최대 두 줄, 괄호 설명은 괄호 앞에서), 줄 간격 1.2배, 가운데 정렬 (작년 'Korea Coast Guard / Research Center')
+//  · 가운데 = 글자 윤곽 기준으로 칸 정가운데 (글상자 기준이면 위아래 여백 때문에 위로 치우쳐 보였다 — "가운데가 안 맞아 보여")
+//  · 꽉 차 보이지 않게 폭 90%·높이 70%(여러 줄) 안. 줄은 'of·&·-·and·for·the' 뒤에서 끊지 않는다("이상하게 두 줄로 했어")
+// 이전 시도(반려): 1.05배 붙인 줄 간격, B·C 긴 이름 두 줄, 글자 수 가운데·맨 앞 띄어쓰기에서 끊기, 글상자 기준 가운데.
+function outlineBounds(tf) { var o = tf.duplicate().createOutline(), b = o.geometricBounds; o.remove(); return b; }
+function setText(tf, value, area, oneLine) {
+    var b0 = tf.visibleBounds, c0 = center(b0);
     var size = tf.textRange.characterAttributes.size;
     tf.contents = value.replace(/\r\n|\n/g, "\r");
+    function lead() { var ca = tf.textRange.characterAttributes; ca.autoLeading = false; ca.leading = ca.size * 1.2; tf.textRange.paragraphAttributes.justification = Justification.CENTER; }
+    if (tf.contents.indexOf("\r") >= 0) lead();
     if (area) {
-        var maxW = area[2] - area[0], maxH = h0 * 1.15;
-        var fit = function () { var b = tf.visibleBounds; return Math.min(1, maxW / (b[2] - b[0]), maxH / (b[1] - b[3])); };
+        var aw = area[2] - area[0], ah = area[1] - area[3];
+        var fit = function () {   // 지금 크기 기준 배율(최대 1): 폭 90%, 여러 줄이면 높이 70%
+            var b = outlineBounds(tf), multi = tf.contents.indexOf("\r") >= 0;
+            return Math.min(1, aw * 0.9 / (b[2] - b[0]), (multi ? ah * 0.7 : ah * 0.62) / (b[1] - b[3]));
+        };
         var r = fit();
-        if (r < BREAK_RATIO && tf.contents.indexOf("\r") < 0 && tf.contents.indexOf(" ") > 0) {
-            var s = tf.contents, mid = s.length / 2, best = -1;
-            for (var i = 0; i < s.length; i++) if (s.charAt(i) == " " && (best < 0 || Math.abs(i - mid) < Math.abs(best - mid))) best = i;
-            tf.contents = s.substring(0, best) + "\r" + s.substring(best + 1);
-            r = fit();
+        var NOBREAK = /^(of|and|for|the|&|-|–|\||\/|in|at|on|to|by|with)$/i, NOSTART = /^(-|–|\||\/)$/;   // 줄 끝에 of·& 등 금지, 줄 첫머리에 - | / 금지
+        // 두 줄까지만 (작년 간판 최대 두 줄 — 세 줄은 "저렇게 하라고 돼 있나?" 반려 2026-11-23). 괄호 설명은 괄호 앞에서 끊는다
+        // ('대한민국 / (산림청 국립산림과학원)' — 작년 '대한민국 / (해양경찰청 해양경찰연구센터장)', ASURA님 "대한민국 하고 괄호는 그 아래 줄").
+        // 크기가 거의 같으면(가장 큰 것의 93% 이상) 두 줄 길이가 고른 자리 = 뜻 덩어리가 덜 깨지는 자리.
+        if (!oneLine && r < 1 && tf.contents.indexOf("\r") < 0) {
+            var s = tf.contents, cands = [], pi = s.search(/\S\((?![주재사])[^)]{3,}\)/);
+            if (pi >= 0) cands.push([s.substring(0, pi + 1), s.substring(pi + 1)]);
+            else if (s.indexOf(" ") > 0) {
+                var words = s.split(" ");
+                for (var k = 1; k < words.length; k++) {
+                    if (NOBREAK.test(words[k - 1]) || NOSTART.test(words[k])) continue;
+                    cands.push([words.slice(0, k).join(" "), words.slice(k).join(" ")]);
+                }
+            }
+            var meas = [], rmax = 0;
+            for (var q = 0; q < cands.length; q++) {
+                tf.contents = cands[q][0] + "\r" + cands[q][1]; lead();
+                var rq = fit(); meas.push(rq); if (rq > rmax) rmax = rq;
+            }
+            var best = -1, bal = 1e9;
+            for (q = 0; q < cands.length; q++) {
+                var bq = Math.abs(cands[q][0].length - cands[q][1].length);
+                if (meas[q] >= rmax * 0.93 && bq < bal) { bal = bq; best = q; }
+            }
+            if (best >= 0 && (pi >= 0 || meas[best] > r * 1.1)) { tf.contents = cands[best][0] + "\r" + cands[best][1]; lead(); r = meas[best]; }
+            else { tf.contents = s; }
         }
-        if (r < 1) tf.textRange.characterAttributes.size = size * r * 0.995;
+        if (r < 1) { tf.textRange.characterAttributes.size = size * r * 0.995; if (tf.contents.indexOf("\r") >= 0) lead(); }
+        var ob = outlineBounds(tf), oc = center(ob), ac = center(area);
+        tf.translate(ac[0] - oc[0], ac[1] - oc[1]);
+        return;
     }
     var c1 = center(tf.visibleBounds);
     tf.translate(c0[0] - c1[0], c0[1] - c1[1]);
@@ -127,7 +162,7 @@ function fillTemplate(doc, csvFile) {
         var tn = order[o], its = collect(tpls[tn], []), need = {}, imgs = [];
         for (i = 0; i < its.length; i++) {
             var nm = its[i].name;
-            if (!nm || nm == "영역") continue;
+            if (!nm || /^영역/.test(nm)) continue;
             if (its[i].typename == "TextFrame") need[nm] = 1;
             else if (its[i].typename == "PathItem" && nm in col) imgs.push(nm);
         }
@@ -185,15 +220,15 @@ function fillTemplate(doc, csvFile) {
             var d = tpl.duplicate(out, ElementPlacement.PLACEATEND);
             d.name = ""; d.hidden = false;
             var ci = collect(d, []), areas = [];       // 영역이 여럿이면(두 회사 반반) 글자가 들어 있는 영역을 쓴다
-            for (i = 0; i < ci.length; i++) if (ci[i].name == "영역") areas.push(ci[i].visibleBounds);
+            for (i = 0; i < ci.length; i++) if (/^영역/.test(ci[i].name)) { var vb = ci[i].visibleBounds; vb.one = ci[i].name == "영역_한줄"; areas.push(vb); }
             for (i = 0; i < ci.length; i++) {
                 var it = ci[i];
-                if (!it.name || it.name == "영역") continue;
+                if (!it.name || /^영역/.test(it.name)) continue;
                 if (it.typename == "TextFrame") {
                     var c = center(it.visibleBounds), area = null;
                     for (var a = 0; a < areas.length && !area; a++)
                         if (c[0] > areas[a][0] && c[0] < areas[a][2] && c[1] < areas[a][1] && c[1] > areas[a][3]) area = areas[a];
-                    setText(it, String(rows[r][col[it.name]] || ""), area);
+                    setText(it, String(rows[r][col[it.name]] || ""), area, area && area.one);
                     it.name = "";
                 } else if (it.typename == "PathItem" && it.name in col) {
                     var pth = val(r, it.name);

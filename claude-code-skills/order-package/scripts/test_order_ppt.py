@@ -19,4 +19,19 @@ with tempfile.TemporaryDirectory() as d:
     txt = p.slides[0].shapes[1].text_frame.text
     assert "홍길동" in txt and "3일(토)" in txt and "정소연" not in txt and "28일" not in txt, txt
     assert str(Path(d)) in r.stdout and not (HERE.parent / "assets" / "T_공감발주.pptx").exists()
+    # 기존 PPT 에 추가 발주(2026-11-24 토양: 표지 없이 2D팀 표지 뒤에 끼워 넣어 반려 "표지도 새로 넣어야지 / 이거 학습시켜놨잖아")
+    # 새 표지(기존 표지 복제, 날짜 줄만) + 품목이 맨 앞, 기존 표지는 그 뒤. 표지 문구 없으면 멈춤. BOM 설정도 읽힘.
+    Image.new("RGB", (300, 300), "white").save(d / "C_출.jpg")
+    base = {"folder": str(d), "existing": "T_공감발주.pptx", "items": ["C_출"]}
+    (d / "i.json").write_text(json.dumps(base, ensure_ascii=False), encoding="utf-8-sig")
+    r = subprocess.run([sys.executable, "-X", "utf8", str(HERE / "order_ppt.py"), str(d / "i.json")], capture_output=True, text=True, encoding="utf-8")
+    assert r.returncode != 0 and "새 표지" in r.stderr and len(Presentation(d / "T_공감발주.pptx").slides) == 3, r.stdout + r.stderr
+    (d / "i.json").write_text(json.dumps({**base, "order": "2026. 1. 2.(금) 공감 발주"}, ensure_ascii=False), encoding="utf-8-sig")
+    r = subprocess.run([sys.executable, "-X", "utf8", str(HERE / "order_ppt.py"), str(d / "i.json")], capture_output=True, text=True, encoding="utf-8")
+    assert "ORDER_PPT_OK 5" in r.stdout, r.stdout + r.stderr
+    p = Presentation(d / "T_공감발주.pptx")
+    t0, t2 = p.slides[0].shapes[1].text_frame.text, p.slides[2].shapes[1].text_frame.text
+    assert "1. 2.(금)" in t0 and "홍길동" in t0 and "1. 1.(목)" in t2, (t0, t2)
+    s1 = p.slides[1]; pic = s1.shapes[0]
+    assert len(s1.placeholders) == 0 and pic.width == pic.height == p.slide_height, (pic.width, pic.height)
 print("TEST_ORDER_PPT_OK")

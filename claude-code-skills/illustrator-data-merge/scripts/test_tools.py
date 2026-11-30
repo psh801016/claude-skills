@@ -68,8 +68,34 @@ def test_render_artboard_tif():
     print(f"OK 대지 TIFF {im.size} CMYK dpi {float(im.info['dpi'][0]):.0f}")
 
 
+def test_two_line_leading():
+    """지식재산대전 2026-11-23: 두 줄 이름이 틀의 한 줄용 줄 간격을 물려받아 흰 판·바미싱 여백을 넘었다.
+    setText 가 두 줄일 때 줄 간격을 크기×1.05 로 고정하는지, ExtendScript 예약 전역 name 을 예시에서 안 쓰는지 본다."""
+    import re
+    src = (HERE / "fill_template.jsx").read_text(encoding="utf-8-sig")
+    body = src[src.index("function setText"):src.index("function canvasBounds")]
+    assert "ca.leading = ca.size * 1.2" in body, "여러 줄 줄 간격(1.2배) 고정이 빠짐"
+    ex = HERE.parent / "examples" / "ip_fair_2026" / "run_fill.jsx"
+    if ex.exists():
+        assert not re.search(r"\bvar[^;]*\bname\s*=", ex.read_text(encoding="utf-8-sig")), "전역 name 변수 사용 (Adobe Illustrator 로 바뀜)"
+    print("OK 두 줄 줄 간격 고정")
+
+
+def test_line_break_rules():
+    """지식재산대전 2026-11-23 반려: 긴 이름 41장이 한 줄로 작게, 두 줄은 'Korea / Fire Industry…'처럼 쏠림.
+    setText 가 띄어쓰기마다 실측 + 같은 크기면 고른 줄 + 세 줄 후보를 갖는지, 예전 BREAK_RATIO 규칙이 돌아오지 않았는지 본다."""
+    body = (HERE / "fill_template.jsx").read_text(encoding="utf-8-sig")
+    body = body[body.index("function setText"):body.index("function canvasBounds")]
+    assert "BREAK_RATIO" not in body, "예전 '절반 넘게 줄 때만 두 줄' 규칙이 돌아옴"
+    assert "oneLine" in body and "NOBREAK" in body and "outlineBounds(tf)" in body, "작년 관행 규칙(한줄 칸·줄 끝 금지어·윤곽 기준 가운데) 빠짐"
+    assert "r2 < 0.5 && words.length >= 4" not in body and "p1 + \"\r\" + p2 + \"\r\" + p3" not in body, "세 줄 나눔이 돌아옴 (반려)"
+    print("OK 줄 나눔 규칙")
+
+
 if __name__ == "__main__":
     test_jsx_syntax()
     test_no_array_indexof()
     test_render_artboard_tif()
+    test_two_line_leading()
+    test_line_break_rules()
     print("전부 통과")

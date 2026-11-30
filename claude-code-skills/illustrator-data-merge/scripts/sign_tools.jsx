@@ -209,10 +209,13 @@ function stGroupRows(items, prefix, perRow) {
     perRow = perRow || 10;
     var rows = {}, keys = [], i, j, n = 0;
     for (i = 0; i < items.length; i++) {
-        var b = bounds(items[i]), k = Math.round(b[1] / ST_MM) + "_" + Math.round((b[2] - b[0]) / ST_MM);
-        if (!rows[k]) { rows[k] = []; keys.push(k); }
+        // 같은 줄 = 위쪽이 2mm 안·폭 같음. 반올림 키(Math.round)는 2096.5mm 줄을 2096/2097 두 그룹으로 갈랐다(지식재산대전 2026-11-25)
+        var b = bounds(items[i]), w = Math.round((b[2] - b[0]) / ST_MM), k = null;
+        for (j = 0; j < keys.length; j++) { var kk = keys[j].split("_"); if (kk[1] == String(w) && Math.abs(parseFloat(kk[0]) - b[1] / ST_MM) < 2) k = keys[j]; }
+        if (k === null) { k = (b[1] / ST_MM) + "_" + w; rows[k] = []; keys.push(k); }
         rows[k].push({ it: items[i], x: b[0] });
     }
+    keys.sort(function (a, b) { return parseFloat(b.split("_")[0]) - parseFloat(a.split("_")[0]); });   // 줄_1 = 맨 위 줄 (2026-11-25: 아래 줄이 줄_1 이 됨)
     for (i = 0; i < keys.length; i++) {
         var R = rows[keys[i]];
         R.sort(function (a, b) { return a.x - b.x; });
